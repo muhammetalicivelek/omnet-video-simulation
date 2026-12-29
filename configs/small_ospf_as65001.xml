@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<OSPFASConfig xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="OSPF.xsd">
+
+    <!-- AS 65001 Bağımsız OSPF Area 0 (Backbone) -->
+    <Area id="0.0.0.0"/>
+
+    <!-- R1: Giriş Yönlendiricisi (tapa 10.10.1.0/24 ağını OSPF içine duyurur; Üst yol Cost=10, Alt yol Cost=40) -->
+    <Router name="R1" RFC1583Compatible="true">
+        <ExternalInterface     toward="extVideoSource" advertisedExternalNetworkAddress="10.10.1.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+        <PointToPointInterface toward="R2"             areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <PointToPointInterface toward="R4"             areaID="0.0.0.0" interfaceOutputCost="40"/>
+    </Router>
+
+    <!-- R2: Saf OSPF İç Omurga Yönlendiricisi (Üst yol: Cost=10) -->
+    <Router name="R2" RFC1583Compatible="true">
+        <PointToPointInterface toward="R1" areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <PointToPointInterface toward="R3" areaID="0.0.0.0" interfaceOutputCost="10"/>
+    </Router>
+
+    <!-- R3: Üst Ana eBGP Sınır Yönlendiricisi (ASBR bitini aktif eder, dış eBGP portunda OSPF komşuluğu kurmaz) -->
+    <Router name="R3" RFC1583Compatible="true">
+        <PointToPointInterface toward="R2" areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <PointToPointInterface toward="R4" areaID="0.0.0.0" interfaceOutputCost="20"/>
+        <ExternalInterface     toward="R5" advertisedExternalNetworkAddress="172.16.35.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+    </Router>
+
+    <!-- R4: Alt Yedek eBGP Sınır Yönlendiricisi (ASBR bitini aktif eder, dış eBGP portunda OSPF komşuluğu kurmaz) -->
+    <Router name="R4" RFC1583Compatible="true">
+        <PointToPointInterface toward="R1" areaID="0.0.0.0" interfaceOutputCost="40"/>
+        <PointToPointInterface toward="R3" areaID="0.0.0.0" interfaceOutputCost="20"/>
+        <ExternalInterface     toward="R6" advertisedExternalNetworkAddress="172.16.46.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+    </Router>
+
+</OSPFASConfig>

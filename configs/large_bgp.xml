@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<BGPConfig xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="BGP.xsd">
+
+    <!-- 1. KURUM: AS 65001 (Sınır Yönlendiricileri: L9 Ana ASBR, L10 Yedek ASBR) -->
+    <AS id="65001">
+        <Router interAddr="10.1.15.1"/> <!-- L9 -->
+        <Router interAddr="10.1.15.2"/> <!-- L10 -->
+        <DenyRouteOUT Address="10.20.1.0" Netmask="255.255.255.0"/>
+    </AS>
+
+    <!-- 2. KURUM: AS 65002 (Sınır Yönlendiricileri: L11 Ana ASBR, L12 Yedek ASBR) -->
+    <AS id="65002">
+        <Router interAddr="10.2.15.1"/> <!-- L11 -->
+        <Router interAddr="10.2.15.2"/> <!-- L12 -->
+        <DenyRouteOUT Address="10.10.1.0" Netmask="255.255.255.0"/>
+    </AS>
+
+    <!-- Üst Birincil eBGP Oturumu: L9 (AS 65001) <==> L11 (AS 65002) -->
+    <Session id="1">
+        <Router exterAddr="172.16.91.1"/>
+        <Router exterAddr="172.16.91.2"/>
+    </Session>
+
+    <!-- Alt Yedek eBGP Oturumu: L10 (AS 65001) <==> L12 (AS 65002) -->
+    <Session id="2">
+        <Router exterAddr="172.16.92.1"/>
+        <Router exterAddr="172.16.92.2"/>
+    </Session>
+
+</BGPConfig>

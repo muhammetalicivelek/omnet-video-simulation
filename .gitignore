@@ -1,0 +1,15 @@
+out/
+src/libag_benzetimi.so
+src/Makefile
+.qtenvrc
+media/*.ts
+results/
+*.o
+*.so
+*.sca
+*.vec
+*.vci
+*.elog
+__pycache__/
+*.pyc
+.~lock.*

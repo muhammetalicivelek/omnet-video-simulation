@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<OSPFASConfig xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="OSPF.xsd">
+
+    <!-- AS 65001 Bağımsız OSPF Area 0 (10 Yönlendirici: L1..L10) -->
+    <Area id="0.0.0.0"/>
+
+    <!-- L1: Giriş Kenar Yönlendiricisi (tapa 10.10.1.0/24 ağını OSPF'e duyurur) -->
+    <Router name="L1" RFC1583Compatible="true">
+        <ExternalInterface     toward="extVideoSource" advertisedExternalNetworkAddress="10.10.1.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+        <PointToPointInterface toward="L2"             areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L4"             areaID="0.0.0.0" interfaceOutputCost="15"/>
+    </Router>
+
+    <!-- L2: Üst Birincil Saf OSPF Omurga Yönlendiricisi (Senaryo 4 Çökme Hedefi) -->
+    <Router name="L2" RFC1583Compatible="true">
+        <PointToPointInterface toward="L1" areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L3" areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L4" areaID="0.0.0.0" interfaceOutputCost="45"/>
+    </Router>
+
+    <!-- L3: Üst Birincil Saf OSPF Omurga Yönlendiricisi 2 -->
+    <Router name="L3" RFC1583Compatible="true">
+        <PointToPointInterface toward="L2" areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L9" areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L6" areaID="0.0.0.0" interfaceOutputCost="35"/>
+    </Router>
+
+    <!-- L4: Orta Bölgesel Dağıtım Giriş Yönlendiricisi -->
+    <Router name="L4" RFC1583Compatible="true">
+        <PointToPointInterface toward="L1" areaID="0.0.0.0" interfaceOutputCost="15"/>
+        <PointToPointInterface toward="L2" areaID="0.0.0.0" interfaceOutputCost="45"/>
+        <PointToPointInterface toward="L5" areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <PointToPointInterface toward="L8" areaID="0.0.0.0" interfaceOutputCost="22"/>
+    </Router>
+
+    <!-- L5: Orta Bölgesel Dağıtım Yönlendiricisi 2 -->
+    <Router name="L5" RFC1583Compatible="true">
+        <PointToPointInterface toward="L4" areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <PointToPointInterface toward="L6" areaID="0.0.0.0" interfaceOutputCost="8"/>
+    </Router>
+
+    <!-- L6: Orta Bölgesel Dağıtım Yönlendiricisi 3 -->
+    <Router name="L6" RFC1583Compatible="true">
+        <PointToPointInterface toward="L5" areaID="0.0.0.0" interfaceOutputCost="8"/>
+        <PointToPointInterface toward="L7" areaID="0.0.0.0" interfaceOutputCost="8"/>
+        <PointToPointInterface toward="L3" areaID="0.0.0.0" interfaceOutputCost="35"/>
+    </Router>
+
+    <!-- L7: Orta Bölgesel Dağıtım Çıkış Yönlendiricisi -->
+    <Router name="L7" RFC1583Compatible="true">
+        <PointToPointInterface toward="L6"  areaID="0.0.0.0" interfaceOutputCost="8"/>
+        <PointToPointInterface toward="L9"  areaID="0.0.0.0" interfaceOutputCost="8"/>
+        <PointToPointInterface toward="L10" areaID="0.0.0.0" interfaceOutputCost="12"/>
+        <PointToPointInterface toward="L8"  areaID="0.0.0.0" interfaceOutputCost="20"/>
+    </Router>
+
+    <!-- L8: Güney Metro Halkası Yönlendiricisi -->
+    <Router name="L8" RFC1583Compatible="true">
+        <PointToPointInterface toward="L4"  areaID="0.0.0.0" interfaceOutputCost="22"/>
+        <PointToPointInterface toward="L7"  areaID="0.0.0.0" interfaceOutputCost="20"/>
+        <PointToPointInterface toward="L10" areaID="0.0.0.0" interfaceOutputCost="22"/>
+    </Router>
+
+    <!-- L9: Üst Ana eBGP Sınır Yönlendiricisi / Primary ASBR (Senaryo 5 Çökme Hedefi) -->
+    <Router name="L9" RFC1583Compatible="true">
+        <PointToPointInterface toward="L3"  areaID="0.0.0.0" interfaceOutputCost="5"/>
+        <PointToPointInterface toward="L7"  areaID="0.0.0.0" interfaceOutputCost="8"/>
+        <PointToPointInterface toward="L10" areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <ExternalInterface     toward="L11" advertisedExternalNetworkAddress="172.16.91.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+    </Router>
+
+    <!-- L10: Alt Yedek eBGP Sınır Yönlendiricisi / Backup ASBR -->
+    <Router name="L10" RFC1583Compatible="true">
+        <PointToPointInterface toward="L7"  areaID="0.0.0.0" interfaceOutputCost="12"/>
+        <PointToPointInterface toward="L8"  areaID="0.0.0.0" interfaceOutputCost="22"/>
+        <PointToPointInterface toward="L9"  areaID="0.0.0.0" interfaceOutputCost="10"/>
+        <ExternalInterface     toward="L12" advertisedExternalNetworkAddress="172.16.92.0" advertisedExternalNetworkMask="255.255.255.0" externalInterfaceOutputCost="1" externalInterfaceOutputType="Type1" forwardingAddress="0.0.0.0" externalRouteTag="0x00"/>
+    </Router>
+
+</OSPFASConfig>
